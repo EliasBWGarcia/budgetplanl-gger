@@ -1,22 +1,23 @@
 import { Router } from "express";
+import authMiddleware from "../middleware/authMiddleware.js";
 
 const router = Router()
 
 // ----------------------------GET---------------------------------
 
-router.get("/api/expenses", (req, res) => {
+router.get("/api/expenses", authMiddleware, (req, res) => {
     res.json({message: "get /api/expenses virker"})
 })
 
 // ----------------------------POST---------------------------------
 
-router.post("/api/expenses", (req, res) => {
+router.post("/api/expenses", authMiddleware, (req, res) => {
     res.json({ message: "post /api/expenses virker" });
 });
 
 // ----------------------------PUT----------------------------------
 
-router.put("/api/expenses/:id", (req, res) => {
+router.put("/api/expenses/:id", authMiddleware, (req, res) => {
     res.json({ message: "put /api/expenses/:id virker" });
 });
 
@@ -24,7 +25,7 @@ router.put("/api/expenses/:id", (req, res) => {
 
 // ----------------------------DELETE---------------------------------
 
-router.delete("/api/expenses/:id", (req, res) => {
+router.delete("/api/expenses/:id", authMiddleware, (req, res) => {
     res.json({ message: "delete /api/expenses/:id virker" });
 });
 
