@@ -6,8 +6,14 @@ import expenseRouter from "./routers/expenseRouter.js"
 import transactionRouter from "./routers/transactionRouter.js"
 import savingsRouter from "./routers/savingsRouter.js"
 import notificationRouter from "./routers/notificationRouter.js"
+import cors from "cors";
 
 const app = express();
+
+app.use(cors({
+    origin: "http://localhost:5173"
+}))
+
 app.use(express.json())
 
 app.use(authRouter)
