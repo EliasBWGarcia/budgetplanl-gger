@@ -3,7 +3,7 @@ import authRouter from "./routers/authRouter.js"
 import dashboardRouter from "./routers/dashboardRouter.js"
 import budgetRouter from "./routers/budgetRouter.js"
 import expenseRouter from "./routers/expenseRouter.js"
-import transactionRouter from "./routers/transactionrouter.js"
+import transactionRouter from "./routers/transactionRouter.js"
 import savingsRouter from "./routers/savingsRouter.js"
 import notificationRouter from "./routers/notificationRouter.js"
 
