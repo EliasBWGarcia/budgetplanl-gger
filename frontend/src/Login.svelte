@@ -1,7 +1,7 @@
 <script>
     let email = $state("")
     let password = $state("")
-    let { onLoginSuccess} = $props();
+    let { onLoginSuccess, onLoginFailure} = $props();
 
     async function handleLogin() {
         const response = await fetch("http://localhost:8080/api/auth/login", {
@@ -15,7 +15,7 @@
         const data = await response.json();
 
        if (!response.ok) {
-            console.log("login fejlede", data.message);
+            onLoginFailure(data.message);
             return 
        }
 
