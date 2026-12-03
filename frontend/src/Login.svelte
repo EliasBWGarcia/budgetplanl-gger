@@ -1,7 +1,7 @@
 <script>
     let email = $state("")
     let password = $state("")
-    let { onLoginSuccess } = $props();
+    let { onLoginSuccess} = $props();
 
     async function handleLogin() {
         const response = await fetch("http://localhost:8080/api/auth/login", {

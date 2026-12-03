@@ -1,7 +1,8 @@
 import { Router } from "express"
 import db from "../config/firebase.js"
-import bcrypt from "bcrypt";
-import jwt from "jsonwebtoken";
+import bcrypt from "bcrypt"
+import jwt from "jsonwebtoken"
+import sendWelcomeEmail from "../util/email.js"
 
 const router = Router()
 
@@ -54,6 +55,12 @@ router.post("/api/auth/register", async (req, res) => {
         };      
 
         const documentRef = await db.collection("users").add(user);
+
+        try {
+            await sendWelcomeEmail(normalizedEmail);
+        } catch (error) {
+            console.error("Velkomstmail kunne ikke sendes:", error);
+        }
 
         res.status(200).json({
             message: "Brugeren blev oprettet",
