@@ -15,7 +15,7 @@ router.get("/api/budgets/current",authMiddleware, (req, res) => {
 
 router.put("/api/budgets/settings", authMiddleware, (req, res) => {
     res.json({ message: "put /api/budgets/settings virker" });
-});
+})
 
 // ----------------------------PATCH---------------------------------
 

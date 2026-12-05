@@ -1,8 +1,7 @@
 # Budget App – Mandatory II
 
-Full-stack budgetapplikation udviklet med Svelte, Node.js, Express og Firebase Firestore.
+Full-stack budgetapplikation udviklet med Svelte, Node.js, Express og MongoDB.
 
-Denne aflevering fokuserer på authentication og authorization. Projektet indeholder brugerregistrering med bcrypt, login med JWT, beskyttede endpoints, frontend-routing, notifikationer og simuleret e-mailafsendelse med Nodemailer og Ethereal.
 
 ## Installation og opstart
 
@@ -19,13 +18,10 @@ Backend kører på `http://localhost:8080`.
 Backend kræver en `.env`-fil med følgende variabler:
 
 ```env
-FIREBASE_PROJECT_ID=
-FIREBASE_CLIENT_EMAIL=
-FIREBASE_PRIVATE_KEY=
 JWT_SECRET=
 ```
 
-`.env` er ikke inkluderet på GitHub af sikkerhedsmæssige årsager. Applikationen er udviklet og testet lokalt med Firebase Firestore.
+`.env` er ikke inkluderet på GitHub. Backend forbinder til en lokal MongoDB-server på `mongodb://localhost:27017` og bruger databasen `budgetapp`.
 
 ### Frontend
 
@@ -37,7 +33,19 @@ npm install
 npm run dev
 ```
 
-Frontend kører normalt på `http://localhost:5173`.
+
+Frontend kører på `http://localhost:5173`.
+
+### Backend
+
+Åbn en ny terminal:
+
+```bash
+cd backend
+npm install
+npm run dev
+```
+
 
 ## Test med curl
 
@@ -54,7 +62,7 @@ Forventet response ved oprettelse (HTTP 200):
 ```json
 {
   "message": "Brugeren blev oprettet",
-  "userId": "<genereret Firestore-ID>"
+  "userId": "<bruger-ID fra mongodbs object id>"
 }
 ```
 
@@ -107,7 +115,7 @@ Forventet response (HTTP 200):
 ```json
 {
   "message": "get /api/dashboard virker",
-  "userId": "<brugerens Firestore-ID>"
+  "userId": "<brugerens ID>"
 }
 ```
 
@@ -150,6 +158,7 @@ E-mailen sendes ikke til en rigtig indbakke. I stedet udskrives et preview-link 
 
 ## Bemærkninger
 
-Denne aflevering fokuserer kun på kravene til authentication, authorization, notifikationer og e-mail i Mandatory II.
+Jeg har brugt dette link til documentation på node.js https://nodejs.org/docs/latest/api/documentation.html
+og dette til JS: https://developer.mozilla.org/en-US/docs/Web/JavaScript
+og mongoDB documentationen på https://www.mongodb.com/docs/development/
 
-Projektet er testet lokalt og er endnu ikke deployet.

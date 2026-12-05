@@ -1,5 +1,5 @@
 import { Router } from "express"
-import db from "../config/firebase.js"
+import collections from "../config/database/collections.js"
 import bcrypt from "bcrypt"
 import jwt from "jsonwebtoken"
 import sendWelcomeEmail from "../util/email.js"
@@ -35,26 +35,22 @@ router.post("/api/auth/register", async (req, res) => {
     const normalizedEmail = email.trim().toLowerCase();
 
     try {
-        const snapshot = await db.collection("users")
-        .where("email", "==", normalizedEmail)
-        .limit(1)
-        .get()
+        const findUser = await collections.users.findOne({email: normalizedEmail})
 
-        if (snapshot.size > 0) {
+        if (findUser) {
             return res.status(409).json({
-                message: "Emailen eksisterer allerede"
+                message: "Email eksisterer allerede"
             })
         }
-
         const hashedPassword = await bcrypt.hash(password, 10);
 
         const user = {
         email: normalizedEmail,
         passwordHash: hashedPassword,
         createdAt: new Date()
-        };      
+        }      
 
-        const documentRef = await db.collection("users").add(user);
+        const addUserToDB = await collections.users.insertOne(user)
 
         try {
             await sendWelcomeEmail(normalizedEmail);
@@ -64,8 +60,8 @@ router.post("/api/auth/register", async (req, res) => {
 
         res.status(200).json({
             message: "Brugeren blev oprettet",
-            userId: documentRef.id
-        });
+            userId: addUserToDB.insertedId
+        })
         
 
     } catch (error) {
@@ -89,21 +85,16 @@ router.post("/api/auth/login", async (req, res) => {
     const normalizedEmail = email.trim().toLowerCase();
 
     try {
-    const snapshot = await db.collection("users")
-        .where("email", "==", normalizedEmail)
-        .limit(1)
-        .get()
+    
+    const findUser = await collections.users.findOne({email: normalizedEmail})
 
-    if (snapshot.size === 0) {
+    if (findUser === null) {
         return res.status(401).json({
             message: "Forkert email eller password"
         })
     }
 
-    const userDoc = snapshot.docs[0];
-    const user = userDoc.data();
-
-    const isPasswordAMatch = await bcrypt.compare(password, user.passwordHash)
+    const isPasswordAMatch = await bcrypt.compare(password, findUser.passwordHash)
 
     if (!isPasswordAMatch) {
         return res.status(401).json({
@@ -112,15 +103,15 @@ router.post("/api/auth/login", async (req, res) => {
     }
 
     const token = jwt.sign(
-        { userId: userDoc.id },
+        { userId: findUser._id.toString()},
         process.env.JWT_SECRET,
         { expiresIn: "2h" }
-    );
+    )
 
     return res.status(200).json({
         message: "Login virkede",
         token: token
-    });
+    })
 
 
     } catch (error) {
@@ -128,7 +119,7 @@ router.post("/api/auth/login", async (req, res) => {
 
         return res.status(500).json({
             message: "Der opstod en serverfejl"
-        });
+        })
     }
 })
 // ----------------------------PUT-----------------------------------

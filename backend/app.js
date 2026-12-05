@@ -7,6 +7,8 @@ import transactionRouter from "./routers/transactionRouter.js"
 import savingsRouter from "./routers/savingsRouter.js"
 import notificationRouter from "./routers/notificationRouter.js"
 import cors from "cors";
+import "dotenv/config"
+
 
 const app = express();
 
