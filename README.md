@@ -161,4 +161,6 @@ E-mailen sendes ikke til en rigtig indbakke. I stedet udskrives et preview-link 
 Jeg har brugt dette link til documentation på node.js https://nodejs.org/docs/latest/api/documentation.html
 og dette til JS: https://developer.mozilla.org/en-US/docs/Web/JavaScript
 og mongoDB documentationen på https://www.mongodb.com/docs/development/
+Svelte documentation: https://svelte.dev/docs/svelte/overview
+
 

@@ -4,6 +4,7 @@
     import { Router, Route, navigate} from "svelte-routing"
     import {onMount} from "svelte"
     import verifyToken from "./utils/verifyToken";
+    import Profile from "./Profile.svelte";
 
     let token = $state(sessionStorage.getItem("token"))
     let isTokenVerified = $state(false)
@@ -69,6 +70,14 @@
             <Dashboard onLogout={handleLogout}/>
         {:else}
             <Login onLoginSuccess={handleLoginSuccess} onLoginFailure={handleLoginError} />
+        {/if}
+    </Route>
+
+    <Route path = "/profile">
+        {#if token && isTokenVerified}
+            <Profile/>
+        {:else}
+            <Login onLoginSuccess={handleLoginSuccess} onLoginFailure={handleLoginError}/>
         {/if}
     </Route>
 </Router>
