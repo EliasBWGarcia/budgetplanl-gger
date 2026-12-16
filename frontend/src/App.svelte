@@ -5,10 +5,12 @@
     import {onMount} from "svelte"
     import verifyToken from "./utils/verifyToken";
     import Profile from "./Profile.svelte";
+    import toastr from "toastr"
+    import NettoSimulator from "./NettoSimulator.svelte";
 
     let token = $state(sessionStorage.getItem("token"))
     let isTokenVerified = $state(false)
-    let notification = $state("")
+
 
     onMount(() => {
     async function checkValidityOfToken() {
@@ -29,24 +31,16 @@
     checkValidityOfToken();
 });
 
-    function handleLoginError(message) {
-        notification = message
-
-        setTimeout(() => {
-            notification = ""
-        }, 2000)
+    function handleLoginError(loginErrorMessage) {
+        toastr.error(loginErrorMessage)
     }
 
-    function handleLoginSuccess(jwt) {
+    function handleLoginSuccess(jwt, loginSuccesMessage) {
         token = jwt;
         isTokenVerified = true;
-        notification = "Du er nu logget ind";
+        toastr.success(loginSuccesMessage)
         sessionStorage.setItem("token", jwt);
         navigate("/dashboard");
-
-        setTimeout(() => {
-            notification = "";
-        }, 2000);
     }
 
     function handleLogout() {
@@ -58,8 +52,6 @@
 
 </script>
 
-<p class="notification">{notification}</p>
-
 <Router>
     <Route path = "/">
         <Login onLoginSuccess={handleLoginSuccess} onLoginFailure = {handleLoginError}/>
@@ -67,7 +59,15 @@
 
     <Route path = "/dashboard">
         {#if token && isTokenVerified}
-            <Dashboard onLogout={handleLogout}/>
+            <Dashboard onLogout={handleLogout} token={token}/>
+        {:else}
+            <Login onLoginSuccess={handleLoginSuccess} onLoginFailure={handleLoginError} />
+        {/if}
+    </Route>
+
+    <Route path = "/nettoSimulator">
+        {#if token && isTokenVerified}
+            <NettoSimulator token={token}/>
         {:else}
             <Login onLoginSuccess={handleLoginSuccess} onLoginFailure={handleLoginError} />
         {/if}
@@ -75,7 +75,7 @@
 
     <Route path = "/profile">
         {#if token && isTokenVerified}
-            <Profile/>
+            <Profile token={token}/>
         {:else}
             <Login onLoginSuccess={handleLoginSuccess} onLoginFailure={handleLoginError}/>
         {/if}
@@ -83,10 +83,5 @@
 </Router>
 
 <style>
-    .notification {
-        background-color: green;
-        color: black;
-        padding: 8px;
-        margin: 12px;
-    }
+
 </style>

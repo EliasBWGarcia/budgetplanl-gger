@@ -8,7 +8,7 @@ async function verifyToken(token) {
 
         return response.ok;
     } catch (error) {
-        console.error("JWT-verifikation fejlede:", error);
+        console.error("JWT verifikationen fejlede:", error);
         return false;
     }
 }

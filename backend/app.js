@@ -5,7 +5,6 @@ import budgetRouter from "./routers/budgetRouter.js"
 import expenseRouter from "./routers/expenseRouter.js"
 import transactionRouter from "./routers/transactionRouter.js"
 import savingsRouter from "./routers/savingsRouter.js"
-import notificationRouter from "./routers/notificationRouter.js"
 import cors from "cors";
 import "dotenv/config"
 
@@ -29,8 +28,6 @@ app.use(expenseRouter)
 app.use(transactionRouter)
 
 app.use(savingsRouter)
-
-app.use(notificationRouter)
 
 const PORT = 8080;
 app.listen(PORT, () => {

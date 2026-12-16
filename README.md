@@ -162,5 +162,6 @@ Jeg har brugt dette link til documentation på node.js https://nodejs.org/docs/l
 og dette til JS: https://developer.mozilla.org/en-US/docs/Web/JavaScript
 og mongoDB documentationen på https://www.mongodb.com/docs/development/
 Svelte documentation: https://svelte.dev/docs/svelte/overview
+Jeg har brugt simple.css til styling: https://simplecss.org/
 
 

@@ -6,11 +6,6 @@ import sendWelcomeEmail from "../util/email.js"
 
 const router = Router()
 
-// ----------------------------GET-----------------------------------
-
-
-// ----------------------------POST----------------------------------
-
 router.post("/api/auth/register", async (req, res) => {
     const { email, password } = req.body
 
@@ -68,7 +63,7 @@ router.post("/api/auth/register", async (req, res) => {
         console.error("Der var en fejl ved registering:", error)
 
         return res.status(500).json({
-            message: "Der opstod en serverfejl"
+            message: "Der skete en serverfejl"
         })
     }
 })
@@ -109,7 +104,6 @@ router.post("/api/auth/login", async (req, res) => {
     )
 
     return res.status(200).json({
-        message: "Login virkede",
         token: token
     })
 
@@ -122,10 +116,5 @@ router.post("/api/auth/login", async (req, res) => {
         })
     }
 })
-// ----------------------------PUT-----------------------------------
-
-// ----------------------------PATCH---------------------------------
-
-// ----------------------------DELETE--------------------------------
 
 export default router
