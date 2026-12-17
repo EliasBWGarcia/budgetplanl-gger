@@ -7,6 +7,7 @@
     import Profile from "./Profile.svelte";
     import toastr from "toastr";
     import NettoSimulator from "./NettoSimulator.svelte";
+    import Gdpr from "./Gdpr.svelte";
 
     let token = $state(sessionStorage.getItem("token"));
     let isTokenVerified = $state(false);
@@ -23,7 +24,9 @@
                 isTokenVerified = false;
                 token = null;
                 sessionStorage.removeItem("token");
-                navigate("/");
+                if (window.location.pathname !== "/gdpr") {
+                    navigate("/");
+                }
             }
         }
 
@@ -56,6 +59,10 @@
             onLoginSuccess={handleLoginSuccess}
             onLoginFailure={handleLoginError}
         />
+    </Route>
+
+    <Route path="/gdpr">
+        <Gdpr />
     </Route>
 
     <Route path="/dashboard">

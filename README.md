@@ -10,14 +10,16 @@ Projektet bruger Svelte, Node.js, Express og MongoDB. Login bruger JWT, og hjemm
 Appen gemmer emails og en hashet adgangskode til login. Økonomioplysninger og simulerede køb gemmes i den lokale MongoDB database, så brugeren kan
 se sit budget og afprøve, hvordan et køb kan påvirke budgettet.
 
-Man kan slette sin konto under **Min profil → Slet min bruger**. Det sletter
-kontoen og alle oplysninger om brugeren fra den lokale MongoDB database
+Man kan slette sin konto under Min profil → Slet min bruger. Det sletter
+kontoen og alle oplysninger om brugeren fra den lokale MongoDB database.
+
+Brugeren kan læse mere via linket "Privatliv" på login-siden.
 
 ## Opstart
 
 Start MongoDB lokalt på `mongodb://localhost:27017`. Applikationen bruger databasen `budgetapp`.
 
-Opret `backend/.env`, og sæt `JWT_SECRET` til din egen hemmelige nøgle.
+Opret `backend/.env`, og sæt `JWT_SECRET` til din egen nøgle.
 
 **Backend**
 
@@ -48,6 +50,35 @@ db.products.insertMany([
     { name: "Kaffe", price: 55 }
 ])
 ```
+
+## API-endpoints
+
+Backend kører på `http://localhost:8080`. Ruter markeret med JWT kræver headeren `Authorization: Bearer <token>`.
+
+| Metode | Endpoint | Adgang | Formål |
+| --- | --- | --- | --- |
+| POST | `/api/auth/register` | Offentlig | Opret en bruger |
+| POST | `/api/auth/login` | Offentlig | Log ind og modtag et JWT |
+| GET | `/api/dashboard` | JWT | Validér token ved genindlæsning |
+| GET | `/api/budgets/settings` | JWT | Hent profil og gemt saldo |
+| PUT | `/api/budgets/settings` | JWT | Gem profil og eventuel saldo |
+| GET | `/api/budgets/current` | JWT | Hent saldo, næste lønningsdag og dagligt rådighedsbeløb |
+| GET | `/api/simulator/products` | JWT | Hent simulatorens varer |
+| POST | `/api/simulator/purchases` | JWT | Registrer et simuleret køb |
+| DELETE | `/api/users/delete` | JWT | Slet den indloggede bruger |
+
+Efter et gennemført køb sender serveren Socket.IO-eventet `budget-updated` til brugerens room. Dashboardet henter derefter det opdaterede budget.
+
+## Databasestruktur
+
+MongoDB-databasen `budgetapp` har to collections.
+
+| Collection | Felter |
+| --- | --- |
+| `users` | `_id`, `email`, `passwordHash`, `createdAt` samt `profile`, `budget` og `transactions`, når de er udfyldt |
+| `products` | `_id`, `name` og `price` i kroner |
+
+I hvert brugerdokument ligger økonomioplysningerne under `profile` med felterne `monthlyIncome`, `monthlyRent`, `monthlyInsurance`, `monthlyInternet`, `monthlySubscriptions`, `paydayType` og `payday`. Saldoen gemmes separat i samme dokument som `budget.balance`. Hvert simuleret køb gemmes i listen `transactions` med `productName`, `amount` og `createdAt`.
 
 ## Dokumentation brugt under udviklingen
 

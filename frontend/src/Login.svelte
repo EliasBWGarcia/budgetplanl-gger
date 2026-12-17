@@ -1,4 +1,5 @@
 <script>
+    import { Link } from "svelte-routing";
     import toastr from "toastr";
 
     let email = $state("");
@@ -125,6 +126,8 @@
             </button>
         {/if}
     </fieldset>
+
+    <p class="privacy-link"><Link to="/gdpr">Privatliv</Link></p>
 </section>
 
 <style>
@@ -152,5 +155,9 @@
 
     button {
         width: 100%;
+    }
+
+    .privacy-link {
+        text-align: center;
     }
 </style>
