@@ -1,6 +1,6 @@
-import db from "./connection.js"
+import db from "./connection.js";
 
 export default {
-   users: db.collection("users"),
-   products: db.collection("products")
-}
+    users: db.collection("users"),
+    products: db.collection("products"),
+};

@@ -2,8 +2,8 @@ async function verifyToken(token) {
     try {
         const response = await fetch("http://localhost:8080/api/dashboard", {
             headers: {
-                Authorization: `Bearer ${token}`
-            }
+                Authorization: `Bearer ${token}`,
+            },
         });
 
         return response.ok;
@@ -13,4 +13,4 @@ async function verifyToken(token) {
     }
 }
 
-export default verifyToken
+export default verifyToken;

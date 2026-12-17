@@ -1,121 +1,141 @@
-import { Router } from "express"
-import collections from "../config/database/collections.js"
-import bcrypt from "bcrypt"
-import jwt from "jsonwebtoken"
-import sendWelcomeEmail from "../util/email.js"
+import { Router } from "express";
+import db from "../config/database/collections.js";
+import bcrypt from "bcrypt";
+import jwt from "jsonwebtoken";
+import { ObjectId } from "mongodb";
+import authMiddleware from "../middleware/authMiddleware.js";
 
-const router = Router()
+const router = Router();
 
 router.post("/api/auth/register", async (req, res) => {
-    const { email, password } = req.body
+    const { email, password } = req.body;
 
     if (!email || !password) {
         return res.status(400).json({
-            message: "Du skal indtaste både email og password"
-        })
+            message: "Du skal indtaste både email og password",
+        });
     }
 
     if (typeof email !== "string" || typeof password !== "string") {
         return res.status(400).json({
-            message: "Email og password skal være tekst"
+            message: "Email og password skal være tekst",
         });
     }
 
     if (password.length < 8) {
         return res.status(400).json({
-            message: "Dit kodeord skal være mindst 8 tegn"
-        })
+            message: "Dit kodeord skal være mindst 8 tegn",
+        });
     }
 
     const normalizedEmail = email.trim().toLowerCase();
 
     try {
-        const findUser = await collections.users.findOne({email: normalizedEmail})
+        const findUser = await db.users.findOne({ email: normalizedEmail });
 
         if (findUser) {
             return res.status(409).json({
-                message: "Email eksisterer allerede"
-            })
+                message: "Email eksisterer allerede",
+            });
         }
         const hashedPassword = await bcrypt.hash(password, 10);
 
         const user = {
-        email: normalizedEmail,
-        passwordHash: hashedPassword,
-        createdAt: new Date()
-        }      
+            email: normalizedEmail,
+            passwordHash: hashedPassword,
+            createdAt: new Date(),
+        };
 
-        const addUserToDB = await collections.users.insertOne(user)
-
-        try {
-            await sendWelcomeEmail(normalizedEmail);
-        } catch (error) {
-            console.error("Velkomstmail kunne ikke sendes:", error);
-        }
+        const addUserToDB = await db.users.insertOne(user);
 
         res.status(200).json({
             message: "Brugeren blev oprettet",
-            userId: addUserToDB.insertedId
-        })
-        
-
+            userId: addUserToDB.insertedId,
+        });
     } catch (error) {
-        console.error("Der var en fejl ved registering:", error)
+        console.error("Der var en fejl ved registering:", error);
 
         return res.status(500).json({
-            message: "Der skete en serverfejl"
-        })
+            message: "Der skete en serverfejl",
+        });
     }
-})
+});
 
 router.post("/api/auth/login", async (req, res) => {
-    const {email, password} = req.body
+    const { email, password } = req.body;
 
-    if (typeof email !== "string" || typeof password !== "string" || !email.trim() || !password) {
+    if (
+        typeof email !== "string" ||
+        typeof password !== "string" ||
+        !email.trim() ||
+        !password
+    ) {
         return res.status(400).json({
-            message: "Du skal indtaste både email og password"
-        })
+            message: "Du skal indtaste både email og password",
+        });
     }
 
     const normalizedEmail = email.trim().toLowerCase();
 
     try {
-    
-    const findUser = await collections.users.findOne({email: normalizedEmail})
+        const findUser = await db.users.findOne({ email: normalizedEmail });
 
-    if (findUser === null) {
-        return res.status(401).json({
-            message: "Forkert email eller password"
-        })
-    }
+        if (findUser === null) {
+            return res.status(401).json({
+                message: "Forkert email eller password",
+            });
+        }
 
-    const isPasswordAMatch = await bcrypt.compare(password, findUser.passwordHash)
+        const isPasswordAMatch = await bcrypt.compare(
+            password,
+            findUser.passwordHash,
+        );
 
-    if (!isPasswordAMatch) {
-        return res.status(401).json({
-            message: "Forkert email eller password"
-        })
-    }
+        if (!isPasswordAMatch) {
+            return res.status(401).json({
+                message: "Forkert email eller password",
+            });
+        }
 
-    const token = jwt.sign(
-        { userId: findUser._id.toString()},
-        process.env.JWT_SECRET,
-        { expiresIn: "2h" }
-    )
+        const token = jwt.sign(
+            { userId: findUser._id.toString() },
+            process.env.JWT_SECRET,
+            { expiresIn: "2h" },
+        );
 
-    return res.status(200).json({
-        message:`Logget ind som ${email}`,
-        token: token
-    })
-
-
+        return res.status(200).json({
+            message: `Logget ind som ${email}`,
+            token: token,
+        });
     } catch (error) {
         console.error("Fejl ved login:", error);
 
         return res.status(500).json({
-            message: "Der opstod en serverfejl"
-        })
+            message: "Der opstod en serverfejl",
+        });
     }
-})
+});
 
-export default router
+router.delete("/api/users/delete", authMiddleware, async (req, res) => {
+    try {
+        const result = await db.users.deleteOne({
+            _id: new ObjectId(req.userId),
+        });
+
+        if (result.deletedCount === 0) {
+            return res.status(404).json({
+                message: "Brugeren blev ikke fundet",
+            });
+        }
+
+        return res.status(200).json({
+            message: "Din bruger er nu slettet",
+        });
+    } catch (error) {
+        return res.status(500).json({
+            message: "Din bruger kunne ikke slettes",
+        });
+    }
+});
+
+export default router;
