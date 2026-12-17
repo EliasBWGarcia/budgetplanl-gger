@@ -1,8 +1,61 @@
 <script>
+    import toastr from "toastr"
+
     let email = $state("")
     let password = $state("")
+    let confirmPassword = $state("")
+    let isRegistering = $state(false)
     let { onLoginSuccess, onLoginFailure} = $props();
-    
+
+    function toggleRegistration() {
+        isRegistering = !isRegistering
+        password = ""
+        confirmPassword = ""
+    }
+
+    async function handleRegister() {
+        if (!email || !password || !confirmPassword) {
+            return onLoginFailure("Du skal udfylde alle felter")
+        }
+
+        // dette regex er taget fra https://www.geeksforgeeks.org/javascript/how-to-validate-email-address-using-regexp-in-javascript/ 
+        const emailRegexPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/
+
+        const isEmailValid = emailRegexPattern.test(email)
+        
+        if (!isEmailValid) {
+            return onLoginFailure("Indtast en gyldig email")
+        }
+
+        if (password.length < 8) {
+            return onLoginFailure("Kodeordet skal være mindst 8 tegn")
+        }
+
+        if (password !== confirmPassword) {
+            return onLoginFailure("Adgangskoderne er ikke ens")
+        }
+
+        try {
+            const response = await fetch("http://localhost:8080/api/auth/register", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                }, 
+                body: JSON.stringify({ email, password })
+            })
+
+            const data = await response.json()
+
+            if (!response.ok) {
+                return onLoginFailure(data.message)
+            }
+
+            toastr.success(data.message)
+            toggleRegistration()
+        } catch (error) {
+            onLoginFailure("Registreringen kunne ikke gennemføres, men prøv igen")
+        }
+    }
 
     async function handleLogin() {
         const response = await fetch("http://localhost:8080/api/auth/login", {
@@ -48,8 +101,20 @@
             bind:value={password}
         >
 
-        <button type="button" onclick={handleLogin}>Log ind</button>
-        
+        {#if isRegistering}
+            <label for="confirmPassword">Gentag adgangskode</label>
+            <input
+                id="confirmPassword"
+                type="password"
+                bind:value={confirmPassword}
+            >
+
+            <button type="button" onclick={handleRegister}>Opret bruger</button>
+            <button type="button" onclick={toggleRegistration}>Tilbage til login</button>
+        {:else}
+            <button type="button" onclick={handleLogin}>Log ind</button>
+            <button type="button" onclick={toggleRegistration}>Opret en bruger</button>
+        {/if}
     </fieldset>
 </section>
 

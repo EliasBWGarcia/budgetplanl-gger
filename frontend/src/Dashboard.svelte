@@ -1,10 +1,13 @@
 
 <script>
-    import { onMount } from "svelte";
+    import { onMount, onDestroy } from "svelte";
     import {Link} from "svelte-routing"
     import toastr from "toastr";
+    import io from "socket.io-client";
 
     let {onLogout, token} = $props()
+
+    let socket
 
     let today = $state(null)
     let nextPayday = $state(null)
@@ -15,6 +18,12 @@
     let hasError = $state(false)
 
     onMount(() => {
+        socket = io("http://localhost:8080", {
+            auth: {
+                token
+            }
+        })
+
         async function getBudgetDetails() {
             try {
                 const response = await fetch("http://localhost:8080/api/budgets/current", {
@@ -45,7 +54,13 @@
             }
         }
 
+        socket.on("budget-updated", getBudgetDetails)
+
         getBudgetDetails()
+    })
+
+    onDestroy(() => {
+        socket.disconnect()
     })
 
 

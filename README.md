@@ -163,5 +163,9 @@ og dette til JS: https://developer.mozilla.org/en-US/docs/Web/JavaScript
 og mongoDB documentationen på https://www.mongodb.com/docs/development/
 Svelte documentation: https://svelte.dev/docs/svelte/overview
 Jeg har brugt simple.css til styling: https://simplecss.org/
+Documentation til socket.io: https://socket.io/docs/v4/middlewares/
+Documentation til express: https://expressjs.com/en/5x/api/
+
+
 
 

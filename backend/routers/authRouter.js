@@ -104,6 +104,7 @@ router.post("/api/auth/login", async (req, res) => {
     )
 
     return res.status(200).json({
+        message:`Logget ind som ${email}`,
         token: token
     })
 

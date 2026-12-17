@@ -70,6 +70,9 @@ router.post("/api/simulator/purchases", authMiddleware, async (req, res) => {
             })
         }
 
+        const io = req.app.locals.io
+        io.to(req.userId).emit("budget-updated")
+
         res.json({
             message: "Købet blev gennemført"
         })
