@@ -124,8 +124,6 @@ router.get("/api/budgets/settings", authMiddleware, async (req, res) => {
     }
 });
 
-// ----------------------------POST----------------------------------
-
 // ----------------------------PUT---------------------------------
 
 router.put("/api/budgets/settings", authMiddleware, async (req, res) => {

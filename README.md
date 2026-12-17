@@ -1,7 +1,7 @@
 
 # Budgetplanlægger
 
-Dette er en full-stack applikation, der viser, hvor meget du kan bruge om dagen frem til næste løn. Du kan oprette en bruger, gemme din profil og simulere køb. Køb opdaterer saldoen og det daglige rådighedsbeløb via Socket.IO.
+Dette er en full-stack applikation, der viser, hvor meget du kan bruge om dagen frem til næste løn. Du kan oprette en bruger, gemme din profil og simulere køb. Køb opdaterer saldoen og det daglige rådighedsbeløb via Socket.IO. Express og Socket.IO er konfigureret med CORS for http://localhost:5173
 
 Projektet bruger Svelte, Node.js, Express og MongoDB. Login bruger JWT, og hjemmesiden er stylet med frameworket Pico CSS. Derudover er der også brugt Prettier til formatering af koden med 4 i tabWidth og med semikolon. Favicon kommer fra https://favicon.io/emoji-favicons/money-with-wings/
 
@@ -19,7 +19,7 @@ Brugeren kan læse mere via linket "Privatliv" på login-siden.
 
 Start MongoDB lokalt på `mongodb://localhost:27017`. Applikationen bruger databasen `budgetapp`.
 
-Opret `backend/.env`, og sæt `JWT_SECRET` til din egen nøgle.
+Du kan kopiere `backend/.env.example` til ``ackend/.env``og indsætte den egen JWT nøgle 
 
 **Backend**
 
@@ -37,7 +37,7 @@ npm install
 npm run dev
 ```
 
-Åbn [http://localhost:5173](http://localhost:5173). Backend kører på port `8080`.
+Åbn http://localhost:5173. Backend kører på port `8080`.
 
 ### Varer til simulatoren
 

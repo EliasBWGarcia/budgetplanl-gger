@@ -7,6 +7,8 @@ import authMiddleware from "../middleware/authMiddleware.js";
 
 const router = Router();
 
+// ----------------------------POST---------------------------------
+
 router.post("/api/auth/register", async (req, res) => {
     const { email, password } = req.body;
 
@@ -115,6 +117,8 @@ router.post("/api/auth/login", async (req, res) => {
         });
     }
 });
+
+// ----------------------------DELETE---------------------------------
 
 router.delete("/api/users/delete", authMiddleware, async (req, res) => {
     try {
